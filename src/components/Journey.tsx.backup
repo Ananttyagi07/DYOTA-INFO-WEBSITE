@@ -1,0 +1,147 @@
+import { useEffect, useRef, useState } from "react";
+import { Rocket, Target, Award, TrendingUp, Globe, Users } from "lucide-react";
+
+const Journey = () => {
+  const [isVisible, setIsVisible] = useState(false);
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  const milestones = [
+    {
+      year: "2020",
+      icon: Rocket,
+      title: "Foundation & Vision",
+      description: "Dyota Infotech was founded with a bold vision to transform how businesses leverage technology. Starting with a small but passionate team, we set out to redefine innovation in the IT industry.",
+      achievements: ["Established core team", "First 10 clients onboarded", "Developed company vision"]
+    },
+    {
+      year: "2021",
+      icon: Target,
+      title: "Expansion & Growth",
+      description: "Rapid expansion across multiple sectors. We doubled our team size and expanded our service offerings to include comprehensive IT consulting and staff augmentation.",
+      achievements: ["50+ projects delivered", "Team grew to 30+ professionals", "Opened second office"]
+    },
+    {
+      year: "2022",
+      icon: Award,
+      title: "Recognition & Excellence",
+      description: "Received industry recognition for our innovative solutions and commitment to client success. Launched our flagship training programs for IT skill upgradation.",
+      achievements: ["Won 'Best IT Solutions Provider' award", "100+ successful projects", "Launched training academy"]
+    },
+    {
+      year: "2023",
+      icon: TrendingUp,
+      title: "Digital Innovation",
+      description: "Pioneered cutting-edge solutions in cloud computing, AI integration, and digital transformation. Became a trusted partner for enterprises across multiple industries.",
+      achievements: ["200+ enterprise clients", "Global reach established", "AI/ML solutions launched"]
+    },
+    {
+      year: "2024",
+      icon: Globe,
+      title: "Global Presence",
+      description: "Established international partnerships and expanded our global footprint. Strengthened our position as a leader in innovative IT solutions and digital transformation.",
+      achievements: ["International partnerships", "500+ projects completed", "Multiple technology awards"]
+    },
+    {
+      year: "2025",
+      icon: Users,
+      title: "Future Forward",
+      description: "Continuing to push boundaries with emerging technologies. Focused on sustainability, AI-driven solutions, and empowering the next generation of IT professionals.",
+      achievements: ["Sustainable tech initiatives", "Advanced AI solutions", "1000+ trained professionals"]
+    }
+  ];
+
+  return (
+    <section 
+      ref={sectionRef}
+      id="journey" 
+      className="relative min-h-screen py-20 px-4 bg-gradient-to-b from-background via-secondary to-background overflow-hidden"
+    >
+      <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
+      
+      <div className="max-w-7xl mx-auto relative z-10">
+        <div className={`text-center mb-20 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+          <h2 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+            Our Journey
+          </h2>
+          <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto mb-8" />
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+            From humble beginnings to global innovation leadership - discover the milestones that shaped Dyota Infotech
+          </p>
+        </div>
+
+        <div className="relative">
+          {/* Timeline line */}
+          <div className="absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-gradient-to-b from-primary via-accent to-primary hidden lg:block" />
+
+          <div className="space-y-16">
+            {milestones.map((milestone, index) => {
+              const Icon = milestone.icon;
+              const isEven = index % 2 === 0;
+              
+              return (
+                <div
+                  key={milestone.year}
+                  className={`relative transition-all duration-1000 delay-${index * 100} ${isVisible ? 'opacity-100 translate-x-0' : `opacity-0 ${isEven ? '-translate-x-10' : 'translate-x-10'}`}`}
+                >
+                  <div className={`lg:grid lg:grid-cols-2 gap-8 items-center ${isEven ? '' : 'lg:grid-flow-dense'}`}>
+                    {/* Content */}
+                    <div className={`${isEven ? 'lg:text-right' : 'lg:col-start-2'} mb-8 lg:mb-0`}>
+                      <div className="inline-block">
+                        <span className="font-display text-5xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                          {milestone.year}
+                        </span>
+                      </div>
+                      <h3 className="font-display text-2xl md:text-3xl font-bold text-foreground mt-4 mb-3">
+                        {milestone.title}
+                      </h3>
+                      <p className="text-muted-foreground leading-relaxed mb-4">
+                        {milestone.description}
+                      </p>
+                      <div className="space-y-2">
+                        {milestone.achievements.map((achievement) => (
+                          <div key={achievement} className={`flex items-center ${isEven ? 'lg:justify-end' : ''}`}>
+                            <span className={`inline-block w-2 h-2 rounded-full bg-primary ${isEven ? 'lg:order-2 lg:ml-2' : 'mr-2'}`} />
+                            <span className="text-sm text-muted-foreground">{achievement}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Icon */}
+                    <div className={`${isEven ? 'lg:col-start-2' : 'lg:col-start-1'} flex ${isEven ? 'lg:justify-start' : 'lg:justify-end'}`}>
+                      <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-2xl">
+                        <Icon className="w-10 h-10 text-primary-foreground" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Mobile timeline dot */}
+                  <div className="absolute -left-4 top-0 w-3 h-3 rounded-full bg-primary lg:hidden" />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Journey;
