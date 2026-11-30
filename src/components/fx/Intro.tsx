@@ -179,7 +179,7 @@ export default function Intro() {
 
       {/* progress line + label */}
       <div data-meter data-fade-in className="absolute inset-x-6 bottom-6" style={hidden} aria-hidden>
-        <div className="mb-2 flex justify-between"><span className="eyebrow !text-white/60">Dyota Infotech</span><span className="eyebrow !text-white/60">Global IT Solution</span></div>
+        <div className="mb-2 flex justify-between"><span className="eyebrow !text-white/60">Dyota Infotech</span><span className="eyebrow !text-white/60">Your Trusted IT Partner</span></div>
         <div className="h-px w-full bg-white/20"><div data-bar className="h-px origin-left bg-accent" style={{ transform: "scaleX(0)" }} /></div>
       </div>
       <div data-skip data-fade-in className="absolute right-5 top-5" style={hidden}>

@@ -4,8 +4,8 @@ export const BRAND = {
   name: "Dyota Infotech",
   legalName: "Dyota Infotech Pvt. Ltd.",
   short: "Dyota",
-  tagline: "Global IT Solution",
-  promise: "Technology isn't just about code. It's about digital experiences that transform how a business runs.",
+  tagline: "Your Trusted IT Partner",
+  promise: "Practical technology consulting, implementation support and skills development, without unnecessary complexity.",
   domain: "dyotainfotech.com", // [PLACEHOLDER] confirm the live domain
   email: "info@dyotainfotech.com", // carried over from the previous site, confirm
   phone: "[PLACEHOLDER] +91 00000 00000",

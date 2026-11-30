@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const text = (max: number) => z.string().trim().max(max);
 export const leadSchema = z.object({
-  type: z.enum(["contact", "support", "partner", "training", "estimate"]),
+  type: z.enum(["contact", "support", "partner", "training"]),
   name: text(120).min(2, "Please enter your name"),
   email: z.string().trim().toLowerCase().email("Enter a valid email").max(200),
   phone: text(40).optional().or(z.literal("")),

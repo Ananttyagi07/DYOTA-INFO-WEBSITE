@@ -15,9 +15,9 @@ export default async function OG() {
         <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 560 }}>
           <div style={{ display: "flex", fontSize: 24, letterSpacing: 6, fontFamily: "monospace", color: "#3a3e44" }}>DYOTA INFOTECH</div>
           <div style={{ display: "flex", flexDirection: "column", fontSize: 76, fontWeight: 900, lineHeight: 1, letterSpacing: -3 }}>
-            <span>We build and run</span><span style={{ color: "#2a9cb7" }}>IT that works.</span>
+            <span>Practical IT expertise.</span><span style={{ color: "#2a9cb7" }}>Reliable delivery.</span>
           </div>
-          <div style={{ display: "flex", fontSize: 28, color: "#3a3e44" }}>Software · Cloud · NOC · Training</div>
+          <div style={{ display: "flex", fontSize: 28, color: "#3a3e44" }}>Consulting · Solutions · Support · Training</div>
         </div>
         <img src={logo} width={480} height={325} alt="" />
       </div>

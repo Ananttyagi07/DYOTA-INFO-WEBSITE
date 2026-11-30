@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const tabs = [["Overview", "/about"], ["Team", "/about/team"], ["Journey", "/about/journey"]];
+const tabs = [["Overview", "/about"], ["Leadership", "/about/leadership"], ["How we work", "/about/how-we-work"]];
 export default function AboutLayout({ children }: LayoutProps<"/about">) {
   return (
     <>

@@ -1,8 +1,7 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3100").replace(/\/$/, "");
 
 export const NAV = [
-  { label: "Services", href: "/services" },
-  { label: "Solutions", href: "/solutions" },
+  { label: "Services & Solutions", href: "/services" },
   { label: "Courses", href: "/courses" },
   { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },

@@ -10,7 +10,7 @@ export default function Privacy() {
       <p>{BRAND.legalName} (&ldquo;we&rdquo;) runs this website and the Dyota course platform. This page explains what personal data we collect and why.</p>
       <h2>What we collect</h2>
       <ul>
-        <li><strong>Forms:</strong> name, email and the details you type into contact, support, partner, training and estimator forms.</li>
+        <li><strong>Forms:</strong> name, email and the details you type into contact, support, partner, and training forms.</li>
         <li><strong>Accounts:</strong> name, email and a hashed password if you create a learner account. Your course progress and purchases.</li>
         <li><strong>Payments:</strong> handled by Razorpay. We store the order and payment reference, never your card, UPI or bank details.</li>
         <li><strong>Technical data:</strong> IP address and device information in server logs, kept for security.</li>

@@ -24,7 +24,7 @@ Sign up on `/login`, using an email listed in `ADMIN_EMAILS`, then open `/admin`
 | `ALLOW_DEMO_ENROLL=true` | dev/test only: enrol without paying |
 
 ## What's where
-- `/` home (logo intro, 360vh scroll hero, pinned sections, estimator) · `/services` `/solutions` `/work` `/about` (+`/team`, `/journey`) `/technologies` `/careers` `/contact` `/support` `/partner` `/register` + legal
+- `/` home (logo intro, 360vh scroll hero, pinned sections) · `/services` (services and solutions are one section; content from the company profile deck) `/about` (+`/leadership`, `/how-we-work`) `/technologies` (platforms) `/careers` `/contact` `/support` `/partner` `/register` + legal
 - `/courses`, `/courses/[slug]`, `/learn/[slug]` (player + progress), `/my-learning`, `/login`
 - `/blog`, `/blog/[slug]` (table of contents, Article JSON-LD)
 - `/admin`: blog editor (Markdown + live preview), course + lesson editor, orders, leads, grant access

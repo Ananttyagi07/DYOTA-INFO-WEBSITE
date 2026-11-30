@@ -18,7 +18,7 @@ export default function Terms() {
       <h2>Website use</h2>
       <p>Do not attempt to disrupt the service or access data that is not yours. We may suspend accounts that break these terms.</p>
       <h2>Liability</h2>
-      <p>To the extent the law allows, we are not liable for indirect losses. Estimates on this site are planning guides, not quotes.</p>
+      <p>To the extent the law allows, we are not liable for indirect losses.</p>
       <h2>Contact</h2>
       <p><a href={`mailto:${BRAND.email}`} className="underline">{BRAND.email}</a></p>
     </LegalPage>

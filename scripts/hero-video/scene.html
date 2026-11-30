@@ -1,0 +1,234 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from "three";
+
+const W = 1280, H = 720;
+const T = 16;            // loop length in seconds
+const PERIOD = 1.0;      // rack spacing (m). The aisle repeats every PERIOD, camera travels D = 4 periods per loop.
+const D = 8 * PERIOD;
+const KIND = 4;          // rack "types"; layout repeats every KIND racks, so D = KIND*PERIOD gives a seamless loop
+const FROM = -4, TO = 72; // rack indices
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const FOG = 0x0e3a63;
+scene.background = new THREE.Color(FOG);
+scene.fog = new THREE.FogExp2(FOG, 0.04);
+const camera = new THREE.PerspectiveCamera(58, W / H, 0.05, 80);
+
+// seeded rng
+const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+// ---- textures
+function rackTexture() {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 640; const g = c.getContext("2d");
+  g.fillStyle = "#08121e"; g.fillRect(0, 0, 256, 640);
+  const units = 12, uh = 640 / units;
+  for (let u = 0; u < units; u++) {
+    const y = u * uh;
+    const gr = g.createLinearGradient(0, y, 0, y + uh); gr.addColorStop(0, "#26405c"); gr.addColorStop(1, "#12243a");
+    g.fillStyle = gr; g.fillRect(10, y + 2, 236, uh - 4);
+    g.fillStyle = "#5f8fbd"; g.fillRect(10, y + 2, 236, 1.5);       // top highlight
+    g.fillStyle = "#050c15"; g.fillRect(10, y + uh - 3, 236, 2);   // bottom shadow
+    // vents
+    g.fillStyle = "#06101b";
+    for (let k = 0; k < 14; k++) g.fillRect(18 + k * 5, y + 9, 3, uh - 18);
+    // drive bays
+    for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) {
+      const bx = 128 + k * 28, by = y + 8 + r * 20;
+      g.fillStyle = "#16294014"; g.fillStyle = "#183049"; g.fillRect(bx, by, 24, 16);
+      g.strokeStyle = "#3f6a94"; g.lineWidth = 1; g.strokeRect(bx + .5, by + .5, 23, 15);
+    }
+    // handle
+    g.fillStyle = "#1d3652"; g.fillRect(226, y + 10, 14, uh - 20);
+  }
+  // rails
+  g.fillStyle = "#13263a"; g.fillRect(0, 0, 10, 640); g.fillRect(246, 0, 10, 640);
+  g.fillStyle = "#4a77a3"; g.fillRect(9, 0, 1, 640); g.fillRect(246, 0, 1, 640);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function floorTexture() {
+  const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
+  g.fillStyle = "#0b1a2c"; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = "#2a4d73"; g.lineWidth = 3; g.strokeRect(0, 0, 256, 256);
+  g.strokeStyle = "#12283f"; g.lineWidth = 1; g.strokeRect(10, 10, 236, 236);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+}
+function softTexture() {
+  const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.25, "rgba(255,255,255,.45)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+}
+
+const RACK_X = 1.62, RACK_H = 2.5, ROOM_H = 3.1;
+
+// ---- racks (front faces) + dark back walls
+const rackTex = rackTexture();
+const rackMat = new THREE.MeshBasicMaterial({ map: rackTex, fog: true, color: 0xffffff });
+const rackGeo = new THREE.PlaneGeometry(0.97, RACK_H);
+const N = TO - FROM + 1;
+const racks = new THREE.InstancedMesh(rackGeo, rackMat, N * 2);
+const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1), pos = new THREE.Vector3();
+let idx = 0;
+for (let i = FROM; i <= TO; i++) for (const side of [-1, 1]) {
+  q.setFromEuler(new THREE.Euler(0, side < 0 ? Math.PI / 2 : -Math.PI / 2, 0));
+  pos.set(side * RACK_X, RACK_H / 2, -i * PERIOD);
+  m4.compose(pos, q, sc); racks.setMatrixAt(idx++, m4);
+}
+scene.add(racks);
+// dark gaps / back wall behind racks and a ceiling
+const darkMat = new THREE.MeshBasicMaterial({ color: 0x06121f, fog: true });
+for (const side of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(120, ROOM_H), darkMat); w.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2; w.position.set(side * (RACK_X + 0.04), ROOM_H / 2, -50); scene.add(w); }
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RACK_X * 2 + 0.2, 120), new THREE.MeshBasicMaterial({ color: 0x0a1c30, fog: true })); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, ROOM_H, -50); scene.add(ceil);
+// rack tops (dark slabs that hide the wall gap) and cable trays
+const tops = new THREE.InstancedMesh(new THREE.BoxGeometry(1.0, 0.06, 1.0), new THREE.MeshBasicMaterial({ color: 0x0d1d2e, fog: true }), N * 2);
+idx = 0; for (let i = FROM; i <= TO; i++) for (const side of [-1, 1]) { m4.makeTranslation(side * (RACK_X + 0.5), RACK_H + 0.03, -i * PERIOD); tops.setMatrixAt(idx++, m4); }
+scene.add(tops);
+
+// ---- floor with faint reflection
+const ft = floorTexture(); ft.repeat.set(RACK_X * 2 / 0.6, 120 / 0.6);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(RACK_X * 2 + 0.2, 120), new THREE.MeshBasicMaterial({ map: ft, transparent: true, opacity: 0.86, depthWrite: false, fog: true }));
+floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -50); floor.renderOrder = 1; scene.add(floor);
+// aisle glow on the floor (light spill)
+const spillC = document.createElement("canvas"); spillC.width = 64; spillC.height = 8; { const g = spillC.getContext("2d"); const gr = g.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, "rgba(40,150,230,0)"); gr.addColorStop(.5, "rgba(60,170,240,.55)"); gr.addColorStop(1, "rgba(40,150,230,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 8); }
+const spill = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 120), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(spillC), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: true, opacity: 0.9 }));
+spill.rotation.x = -Math.PI / 2; spill.position.set(0, 0.01, -50); spill.renderOrder = 2; scene.add(spill);
+
+// ---- glowing points: LEDs, ceiling lights, end-of-aisle glow, with reflections
+const vert = `
+attribute float aSize; attribute vec3 aColor; attribute float aFreq; attribute float aPhase; attribute float aBase;
+uniform float uT; uniform float uScale; uniform float uFog; uniform float uTwoPi; uniform float uWave;
+varying vec3 vColor; varying float vA;
+void main(){
+  vec4 mv = modelViewMatrix * vec4(position,1.0);
+  float d = -mv.z;
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = clamp(aSize * uScale / max(d,0.2), 1.0, 90.0);
+  float blink = aFreq < 0.5 ? 1.0 : pow(0.5 + 0.5 * sin(uTwoPi * aFreq * uT / ${T.toFixed(1)} + aPhase), 3.0);
+  float fog = exp(-uFog * uFog * d * d);
+  float wave = pow(0.5 + 0.5 * sin(uTwoPi * (position.z * 0.25 + 2.0 * uT / ${T.toFixed(1)})), 5.0);
+  vColor = aColor; vA = (aBase + (1.0 - aBase) * blink) * (1.0 + uWave * wave) * fog;
+}`;
+const frag = `
+uniform float uGain; varying vec3 vColor; varying float vA;
+void main(){
+  vec2 p = gl_PointCoord - 0.5; float r = length(p) * 2.0;
+  float core = smoothstep(0.34, 0.0, r);
+  float halo = pow(max(1.0 - r, 0.0), 2.6) * 0.55;
+  float a = (core + halo) * vA * uGain;
+  if (a < 0.003) discard;
+  gl_FragColor = vec4(vColor * (0.55 + core), a);
+}`;
+const mkMat = (gain, flip = 1) => new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { uT: { value: 0 }, uScale: { value: H / (2 * Math.tan((58 * Math.PI / 180) / 2)) }, uFog: { value: 0.04 }, uTwoPi: { value: Math.PI * 2 }, uGain: { value: gain }, uWave: { value: 0 } } });
+
+const PAL = [[0.16, 0.65, 0.87, 0.62], [0.55, 0.85, 1.0, 0.2], [0.95, 0.98, 1.0, 0.07], [1.0, 0.62, 0.15, 0.05], [0.3, 0.95, 0.55, 0.06]];
+const pick = (r) => { let a = r; for (const p of PAL) { if (a < p[3]) return p; a -= p[3]; } return PAL[0]; };
+const FREQS = [0, 0, 0, 1, 2, 3, 4, 6, 8, 12];
+
+const P = [], C = [], S = [], F = [], PH = [], B = [];
+const add = (x, y, z, size, col, freq, phase, base) => { P.push(x, y, z); S.push(size); C.push(col[0], col[1], col[2]); F.push(freq); PH.push(phase); B.push(base); };
+for (let i = FROM; i <= TO; i++) {
+  for (const side of [-1, 1]) {
+    const rr = rng(1000 + (((i % KIND) + KIND) % KIND) * 7919 + (side > 0 ? 17 : 0));
+    const x = side * (RACK_X - 0.02);
+    for (let u = 0; u < 12; u++) {
+      const yTop = RACK_H * (1 - u / 12), uh = RACK_H / 12;
+      // power LED
+      add(x, yTop - uh * 0.5, -i * PERIOD + side * 0.4, 0.075, [0.7, 0.92, 1.0], 0, 0, 0.9);
+      // drive bay lights
+      for (let rw = 0; rw < 2; rw++) for (let k = 0; k < 4; k++) {
+        if (rr() > 0.88) continue;
+        const col = pick(rr()); const freq = FREQS[Math.floor(rr() * FREQS.length)];
+        const ux = (128 + k * 28 + 12) / 256;
+        const z = -i * PERIOD + side * (ux - 0.5) * 0.97;
+        const y = yTop - (8 + rw * 20 + 8) / 640 * RACK_H;
+        add(x, y, z, 0.07 + rr() * 0.04, col, freq, rr() * 6.283, freq === 0 ? 0.75 : 0.12);
+      }
+    }
+  }
+}
+function pointsFrom(arr, mirror, gain) {
+  const n = arr.P.length / 3, g = new THREE.BufferGeometry();
+  const p = Float32Array.from(arr.P); if (mirror) for (let i = 1; i < p.length; i += 3) p[i] = -p[i];
+  g.setAttribute("position", new THREE.BufferAttribute(p, 3));
+  g.setAttribute("aSize", new THREE.BufferAttribute(Float32Array.from(arr.S), 1));
+  g.setAttribute("aColor", new THREE.BufferAttribute(Float32Array.from(arr.C), 3));
+  g.setAttribute("aFreq", new THREE.BufferAttribute(Float32Array.from(arr.F), 1));
+  g.setAttribute("aPhase", new THREE.BufferAttribute(Float32Array.from(arr.PH), 1));
+  g.setAttribute("aBase", new THREE.BufferAttribute(Float32Array.from(arr.B), 1));
+  const pts = new THREE.Points(g, mkMat(gain)); pts.frustumCulled = false; pts.renderOrder = mirror ? 3 : 4; return pts;
+}
+const leds = pointsFrom({ P, C, S, F, PH, B }, false, 1.5); leds.material.uniforms.uWave.value = 2.2; scene.add(leds);
+const ledsR = pointsFrom({ P, C, S, F, PH, B }, true, 0.3); ledsR.material.uniforms.uWave.value = 2.2; scene.add(ledsR);
+
+// ceiling light strips + soft bloom + end glow
+const strips = new THREE.InstancedMesh(new THREE.BoxGeometry(0.1, 0.025, 0.74), new THREE.MeshBasicMaterial({ color: 0xc2e4ff, fog: true }), N * 2);
+idx = 0; for (let i = FROM; i <= TO; i++) for (const sx of [-0.55, 0.55]) { m4.makeTranslation(sx, ROOM_H - 0.04, -i * PERIOD); strips.setMatrixAt(idx++, m4); }
+scene.add(strips);
+const G = { P: [], C: [], S: [], F: [], PH: [], B: [] };
+for (let i = FROM; i <= TO; i++) for (const sx of [-0.55, 0.55]) { G.P.push(sx, ROOM_H - 0.2, -i * PERIOD); G.S.push(1.05); G.C.push(0.2, 0.62, 1.0); G.F.push(0); G.PH.push(0); G.B.push(0.55); }
+const glow = pointsFrom(G, false, 0.6); scene.add(glow);
+const glowR = pointsFrom(G, true, 0.2); scene.add(glowR);
+
+const E = { P: [0, 1.45, -46], C: [0.22, 0.6, 1.0], S: [26], F: [0], PH: [0], B: [1] };
+const endGlow = pointsFrom(E, false, 0.8); endGlow.material.uniforms.uFog.value = 0.0; scene.add(endGlow);
+// ---- data pulses streaming along cable trays and floor lines (periodic: each travels a whole number of spacings per loop)
+const S_P = 4, L_P = 76, K_P = 3, TRAIL = 12;
+const LINES = [{ x: -1.05, y: 2.72, dir: 1 }, { x: 1.05, y: 2.72, dir: -1 }, { x: -0.5, y: 0.03, dir: -1 }, { x: 0.5, y: 0.03, dir: 1 }, { x: -1.3, y: 2.2, dir: -1 }, { x: 1.3, y: 2.2, dir: 1 }];
+const PU = { P: [], C: [], S: [], F: [], PH: [], B: [] };
+const pulseIdx = [];
+for (const ln of LINES) for (let i = 0; i < L_P / S_P; i++) for (let j = 0; j < TRAIL; j++) {
+  PU.P.push(ln.x, ln.y, 0); const f = 1 - j / TRAIL; PU.S.push(0.15 * (0.4 + 0.6 * f)); PU.C.push(0.35 + 0.4 * f, 0.85, 1.0); PU.F.push(0); PU.PH.push(0); PU.B.push(Math.pow(f, 1.5));
+  pulseIdx.push([ln, i, j]);
+}
+const pulses = pointsFrom(PU, false, 1.8); pulses.material.uniforms.uFog.value = 0.03; pulses.renderOrder = 6; scene.add(pulses);
+const pulsePos = pulses.geometry.attributes.position;
+function updatePulses(t) {
+  const u = t / T;
+  for (let n = 0; n < pulseIdx.length; n++) {
+    const [ln, i, j] = pulseIdx[n];
+    const head = ((i * S_P + ln.dir * K_P * S_P * u) % L_P + L_P) % L_P;
+    pulsePos.setZ(n, 4 - head + ln.dir * j * 0.14);
+  }
+  pulsePos.needsUpdate = true;
+}
+
+// ---- bright sweeps rolling along the rack faces
+const scanC = document.createElement("canvas"); scanC.width = 128; scanC.height = 4; { const g = scanC.getContext("2d"); const gr = g.createLinearGradient(0, 0, 128, 0); gr.addColorStop(0, "rgba(80,180,255,0)"); gr.addColorStop(.5, "rgba(120,200,255,.85)"); gr.addColorStop(1, "rgba(80,180,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 4); }
+const SS = 8, SL = 72, SK = 2;
+const scanN = (SL / SS) * 2;
+const scans = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.4, RACK_H), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(scanC), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: true, opacity: 0.55 }), scanN);
+scans.frustumCulled = false; scans.renderOrder = 5; scene.add(scans);
+function updateScans(t) {
+  const u = t / T; let n = 0;
+  for (const side of [-1, 1]) for (let i = 0; i < SL / SS; i++) {
+    const head = ((i * SS + (side < 0 ? 1 : -1) * SK * SS * u) % SL + SL) % SL;
+    q.setFromEuler(new THREE.Euler(0, side < 0 ? Math.PI / 2 : -Math.PI / 2, 0));
+    pos.set(side * (RACK_X - 0.01), RACK_H / 2, 4 - head);
+    m4.compose(pos, q, sc); scans.setMatrixAt(n++, m4);
+  }
+  scans.instanceMatrix.needsUpdate = true;
+}
+
+const mats = [leds.material, ledsR.material, glow.material, glowR.material, endGlow.material, pulses.material];
+
+window.renderFrame = (t) => {
+  const k = (t % T) / T, a = k * Math.PI * 2;
+  const dolly = D * k;
+  camera.position.set(0.14 * Math.sin(a), 1.5 + 0.035 * Math.sin(2 * a), -dolly);
+  camera.lookAt(0.3 * Math.sin(a + 1.2), 1.42 + 0.06 * Math.sin(a + 0.4), -dolly - 12);
+  camera.rotateZ(0.018 * Math.sin(a + 2.0));
+  endGlow.position.z = -dolly;
+  updatePulses(t); updateScans(t);
+  for (const m of mats) m.uniforms.uT.value = t;
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL("image/jpeg", 0.93);
+};
+window.READY = true;
+</script></body></html>

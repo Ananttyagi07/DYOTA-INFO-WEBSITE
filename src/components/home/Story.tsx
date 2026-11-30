@@ -5,13 +5,14 @@ import { gsap, MOTION_OK } from "@/lib/gsap";
 import type { PhotoKey } from "@/data/photos";
 
 const STEPS: { n: string; t: string; d: string; k: PhotoKey; pts: string[] }[] = [
-  { n: "01", t: "Discover", d: "We learn your goals, users and constraints before anyone writes a line.", k: "planning", pts: ["Stakeholder workshops", "Current-state review", "Success measures"] },
-  { n: "02", t: "Design", d: "Architecture, prototypes and a plan you can sign off with confidence.", k: "analytics", pts: ["Solution architecture", "Clickable prototypes", "Delivery roadmap"] },
-  { n: "03", t: "Build", d: "Short sprints with a working demo every two weeks, tested as we go.", k: "code-react", pts: ["Agile delivery", "Automated testing", "Secure by default"] },
-  { n: "04", t: "Scale", d: "We run it with you: monitoring, support and steady improvement.", k: "dc-racks", pts: ["24×7 monitoring", "Cost and capacity tuning", "Training for your team"] },
+  { n: "01", t: "Understand", d: "Requirements, environment and business priorities, before anything is proposed.", k: "planning", pts: ["Requirements review", "Environment assessment", "Risks and gaps"] },
+  { n: "02", t: "Design", d: "Practical compute, storage, network, security, cloud and resilience designs.", k: "circuit-glass", pts: ["Fit-for-purpose design", "Migration and rollback plan", "Responsibilities agreed"] },
+  { n: "03", t: "Deliver", d: "Deployment and administration with defined scope, milestones and handover documentation.", k: "dc-racks", pts: ["Defined scope", "Milestones", "Handover documentation"] },
+  { n: "04", t: "Support", d: "Agreed service windows, ticket priorities, escalation paths and reporting.", k: "network-cables", pts: ["Service windows", "Ticket priorities", "Escalation paths"] },
+  { n: "05", t: "Improve", d: "Tickets, trends and recurring issues reviewed so the same problem does not come back.", k: "analytics", pts: ["Service reviews", "Recurring-issue analysis", "Knowledge transfer"] },
 ];
 
-/** Pinned story: the page holds while four steps light up in turn and the photo beside them changes. Layout effect: the pin wrapper must go before React removes the node on route change. */
+/** Pinned story: the page holds while five steps light up in turn and the photo beside them changes. Layout effect: the pin wrapper must go before React removes the node on route change. */
 export default function Story() {
   const root = useRef<HTMLElement>(null);
 
@@ -41,7 +42,7 @@ export default function Story() {
       <div className="mx-auto grid h-full max-w-[1500px] items-center gap-6 px-4 pt-20 md:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:pt-0">
         <div className="order-2 lg:order-1">
           <p className="eyebrow mb-3">How we work</p>
-          <h2 className="font-display mb-6 text-3xl font-bold leading-[1.08] md:text-5xl lg:mb-10">From brief to <span className="outline-text">production.</span></h2>
+          <h2 className="font-display mb-6 text-3xl font-bold leading-[1.08] md:text-5xl lg:mb-10">Five steps, <span className="outline-text">start to finish.</span></h2>
           <div className="relative pl-7">
             <span aria-hidden className="absolute bottom-1 left-0 top-1 w-[2px] bg-line" />
             <span data-rail aria-hidden className="absolute bottom-1 left-0 top-1 w-[2px] origin-top bg-blue" style={{ transform: "scaleY(0)" }} />

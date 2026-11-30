@@ -11,7 +11,7 @@ export function Section({ id, eyebrow, title, outline, lede, children, dark = fa
           <div className="mb-12 max-w-4xl">
             {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
             {title && <MaskHeading text={title} outlineWords={outline} className="font-display text-3xl font-bold leading-[1.08] md:text-5xl" />}
-            {lede && <Reveal delay={0.15}><p className="mt-5 max-w-[58ch] text-lg text-steel-700 md:text-xl">{lede}</p></Reveal>}
+            {lede && <Reveal delay={0.15}><p className={`mt-5 max-w-[58ch] text-lg md:text-xl ${dark ? "text-steel-200" : "text-steel-700"}`}>{lede}</p></Reveal>}
           </div>
         )}
         {children}

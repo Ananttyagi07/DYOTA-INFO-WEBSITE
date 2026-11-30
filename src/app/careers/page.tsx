@@ -7,7 +7,7 @@ import Reveal from "@/components/fx/Reveal";
 import { cultureValues, jobs } from "@/data/company";
 import { BRAND } from "@/lib/brand";
 
-export const metadata: Metadata = { title: "Careers", description: "Work on infrastructure, software and training at Dyota Infotech.", alternates: { canonical: "/careers" } };
+export const metadata: Metadata = { title: "Careers", description: "Work on infrastructure, operations, SAP and training at Dyota Infotech.", alternates: { canonical: "/careers" } };
 
 export default function CareersPage() {
   return (

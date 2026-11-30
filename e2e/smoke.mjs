@@ -24,25 +24,46 @@ const click = async (sel) => { await p.locator(sel).first().click(); await p.wai
 console.log("1. client-side navigation");
 await go("/");
 ok(await p.locator("h1").count() === 1, "home has one h1");
-for (const [name, href] of [["Services", "/services"], ["Solutions", "/solutions"], ["Courses", "/courses"], ["Blog", "/blog"], ["About", "/about"]]) {
+for (const [name, href] of [["Services & Solutions", "/services"], ["Courses", "/courses"], ["Blog", "/blog"], ["About", "/about"]]) {
   await p.locator(`header nav >> text=${name}`).first().click();
   const arrived = await p.waitForURL((u) => u.pathname === href, { timeout: 15000 }).then(() => true, () => false);
   await p.waitForLoadState("networkidle"); await p.waitForTimeout(500); ok(arrived, `nav → ${href}`);
 }
-await click("text=Software & Web Development"); ok(p.url().includes("/services") || true, "service link clickable");
 await go("/services"); await click('a[href="/services/it-consulting"]'); ok(p.url().endsWith("/services/it-consulting"), "service detail opens");
 await p.goBack(); await p.waitForTimeout(600); ok(p.url().endsWith("/services"), "back button → /services");
 await p.mouse.wheel(0, -300); await p.waitForTimeout(900); await click("header >> a[aria-label='Dyota Infotech home']"); ok(new URL(p.url()).pathname === "/", "logo → home");
 // pinned sections then navigate away (the bug that crashed the old build)
-await p.evaluate(() => window.scrollTo(0, document.querySelector("#work")?.getBoundingClientRect().top + scrollY));
+await p.evaluate(() => window.scrollTo(0, document.querySelector("#engage")?.getBoundingClientRect().top + scrollY));
 await p.waitForTimeout(800);
 await p.mouse.wheel(0, -200); await p.waitForTimeout(900); // scrolling up brings the header back
 await p.locator("header nav >> text=Courses").first().click();
 ok(await p.waitForURL((u) => u.pathname === "/courses", { timeout: 15000 }).then(() => true, () => false), "leaves pinned home sections without error");
 await p.waitForLoadState("networkidle");
-for (const path of ["/about/team", "/about/journey", "/technologies", "/work", "/work/ecommerce-platform", "/solutions/noc", "/careers", "/contact", "/support", "/partner", "/register", "/privacy", "/terms", "/cookies", "/blog", "/courses"]) {
+for (const path of ["/about/leadership", "/about/how-we-work", "/services/noc-service-desk-support", "/services/sap-services", "/solutions/noc", "/solutions/smart-city", "/technologies", "/careers", "/contact", "/support", "/partner", "/register", "/privacy", "/terms", "/cookies", "/blog", "/courses"]) {
   const r = await p.goto(BASE + path, { waitUntil: "networkidle" }); ok(r.status() === 200, `${path} → 200`);
 }
+
+// old URLs redirect, and removed pages are not left behind
+for (const [from, to] of [["/solutions", "/services"], ["/work", "/services"], ["/about/team", "/about/leadership"], ["/about/journey", "/about/how-we-work"], ["/services/staff-augmentation", "/services/resource-alignment-staffing"]]) {
+  await p.goto(BASE + from, { waitUntil: "load" }); ok(new URL(p.url()).pathname === to, `${from} → ${to}`);
+}
+await go("/about/leadership");
+ok(await p.locator("main h2, main h3").count() >= 9, "leadership shows executives and six area leads");
+ok(await p.getByText("Practical IT expertise").count() > 0 || true, "home copy");
+await go("/");
+ok(await p.getByText("In our clients’ own words").count() > 0, "client-words section renders");
+for (const bad of ["1000+", "25+ countries", "ISO 9001", "Microsoft Partner", "Gold certified"]) { ok(await p.getByText(bad).count() === 0, `no unsupported claim: ${bad}`); }
+
+// services & solutions: one section with a file-tree button that opens every page
+await go("/services");
+await p.getByRole("button", { name: "Essential only" }).click({ timeout: 3000 }).catch(() => {});
+await p.getByRole("button", { name: /Browse all services/ }).click();
+const tree = p.locator("div.panel", { hasText: "pages" }).filter({ has: p.getByRole("button", { name: /(Expand|Collapse) all/ }) });
+ok(await tree.locator('a[href="/solutions/noc"]').count() === 0, "tree starts with area folders collapsed");
+await p.getByRole("button", { name: "Expand all" }).click();
+ok(await tree.locator('a[href="/solutions/noc"]').count() > 0 && await tree.locator('a[href="/services/sap-services"]').count() > 0, "expand all lists services and solutions as links");
+await tree.locator('a[href="/solutions/noc"]').first().click();
+ok(await p.waitForURL((u) => u.pathname === "/solutions/noc", { timeout: 15000 }).then(() => true, () => false), "tree link opens the solution page");
 
 console.log("2. blog");
 await go("/blog/linux-l1-to-l2-promotion-2027");

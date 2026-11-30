@@ -6,12 +6,12 @@ import Reveal from "@/components/fx/Reveal";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import { techCategories } from "@/data/company";
 
-export const metadata: Metadata = { title: "Technologies", description: "The languages, frameworks, cloud platforms and tools Dyota Infotech works with.", alternates: { canonical: "/technologies" } };
+export const metadata: Metadata = { title: "Platforms", description: "The cloud, virtualisation, operating-system, SAP and automation platforms Dyota Infotech supports.", alternates: { canonical: "/technologies" } };
 
 export default function TechPage() {
   return (
     <>
-      <PageHero image={"circuit"} eyebrow="Technologies" title="The right tool for the job." outline={["right", "tool"]} lede="Ten areas, from frontend to edge computing. We stay current so you don't have to." />
+      <PageHero image={"circuit"} eyebrow="Platforms" title="Environments we support." outline={["Environments", "support."]} lede="The platforms named in our company profile. Support for each is confirmed against agreed skills and scope; this list is not a statement of partner status." />
       <Section className="!pt-4">
         <ul className="grid gap-6 md:grid-cols-2">
           {techCategories.map((c, i) => (

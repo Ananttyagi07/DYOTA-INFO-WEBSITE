@@ -21,7 +21,7 @@ const TITLE = `${BRAND.name}: ${BRAND.tagline}`;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: TITLE, template: `%s · ${BRAND.name}` },
-  description: "Software, cloud and infrastructure, 24×7 NOC, staff augmentation and IT training. Plus hands-on online courses from ₹x.",
+  description: "IT consulting, infrastructure and cloud solutions, remote support, SAP services and technical training. Plus hands-on online courses.",
   openGraph: { type: "website", siteName: BRAND.name, title: TITLE, description: BRAND.promise },
   twitter: { card: "summary_large_image" },
 };

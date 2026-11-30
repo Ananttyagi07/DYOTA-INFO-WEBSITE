@@ -37,9 +37,25 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false, // never ship source maps to visitors
   images: { formats: ["image/avif", "image/webp"] },
+  // Pages that moved when services and solutions became one section (/solutions is now a part of /services), and pages the company profile does not back.
+  async redirects() {
+    return [
+      { source: "/solutions", destination: "/services#solutions", permanent: true },
+      { source: "/work", destination: "/services", permanent: true },
+      { source: "/work/:slug", destination: "/services", permanent: true },
+      { source: "/about/team", destination: "/about/leadership", permanent: true },
+      { source: "/about/journey", destination: "/about/how-we-work", permanent: true },
+      { source: "/services/software-web-development", destination: "/services", permanent: true },
+      { source: "/services/it-solutions", destination: "/services", permanent: true },
+      { source: "/services/staff-augmentation", destination: "/services/resource-alignment-staffing", permanent: true },
+      { source: "/services/it-skill-upgradation", destination: "/services/technical-training", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // the hero video and photos rarely change: let browsers and the CDN keep them for a week (rename the file to bust sooner)
+      { source: "/(video|photos)/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
       // account, admin, payment and API responses must never be cached by browsers or proxies
       { source: "/(api|admin|learn|my-learning|login)/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
     ];

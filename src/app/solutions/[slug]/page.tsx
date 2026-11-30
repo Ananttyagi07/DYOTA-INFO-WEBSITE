@@ -23,7 +23,7 @@ export default async function SolutionPage({ params }: PageProps<"/solutions/[sl
   const ld = { "@context": "https://schema.org", "@type": "Service", name: `${s.title} solution`, description: s.description, provider: { "@type": "Organization", name: BRAND.name, url: SITE_URL } };
   return (
     <>
-      <PageHero image={s.photo} eyebrow={`Solution · ${s.group}`} title={s.title} outline={[s.title.split(" ").pop()!]} lede={s.line}><Link href="/contact" className="btn">Discuss this solution</Link></PageHero>
+      <PageHero image={s.photo} eyebrow={`Solution · ${s.group}`} title={s.title} outline={[s.title.split(" ").pop()!]} lede={s.line}><div className="flex flex-wrap gap-3"><Link href="/contact" className="btn">Discuss this solution</Link><Link href="/services#solutions" className="btn btn-ghost">All services &amp; solutions</Link></div></PageHero>
       <Section eyebrow="Overview" title="How we approach it.">
         <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
           <Reveal><p className="max-w-[62ch] text-lg text-steel-700">{s.description}</p></Reveal>

@@ -3,7 +3,7 @@ import PageHero from "@/components/ui/PageHero";
 import LeadForm from "@/components/ui/LeadForm";
 import { BRAND } from "@/lib/brand";
 
-export const metadata: Metadata = { title: "Contact", description: "Talk to Dyota Infotech about software, infrastructure, staffing or training.", alternates: { canonical: "/contact" } };
+export const metadata: Metadata = { title: "Contact", description: "Talk to Dyota Infotech about IT consulting, infrastructure and cloud, SAP services, support, staffing or training.", alternates: { canonical: "/contact" } };
 
 export default function ContactPage() {
   return (
@@ -21,7 +21,7 @@ export default function ContactPage() {
           <LeadForm type="contact" submit="Send message" fields={[
             { name: "name", label: "Full name", required: true }, { name: "email", label: "Email", type: "email", required: true },
             { name: "phone", label: "Phone", type: "tel" }, { name: "company", label: "Company" },
-            { name: "interest", label: "I'm interested in", type: "select", options: ["Software & web development", "IT consulting", "IT solutions / infrastructure", "Staff augmentation", "Training", "Something else"] },
+            { name: "interest", label: "I'm interested in", type: "select", options: ["IT consulting & solution design", "Infrastructure & cloud", "Data protection & disaster recovery", "NOC, service desk & remote support", "SAP services", "Staffing & resource alignment", "Training", "Something else"] },
             { name: "message", label: "How can we help?", type: "textarea", required: true },
           ]} />
         </div>
